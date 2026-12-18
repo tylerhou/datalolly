@@ -1,0 +1,4 @@
+(executable
+ (public_name datalolly)
+ (name main)
+ (libraries datalolly))
