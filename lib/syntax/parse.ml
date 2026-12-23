@@ -130,12 +130,11 @@ let%expect_test "connective rules" =
     1 :- b.
     x + y :- c.
     x * y :- d.
-    x :- e.
+    x :- e.  % atomic
   |}
   in
   print_s [%message "" ~_:(ast : Parsetree.prog)];
-  [%expect
-    {|
+  [%expect {|
     ((Connective Zero ((Gatom (Atom (a ())))))
      (Connective One ((Gatom (Atom (b ())))))
      (Connective (Sum ((Atom (x ())) (Atom (y ())))) ((Gatom (Atom (c ())))))

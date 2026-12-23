@@ -17,6 +17,7 @@ rule read =
     parse
     | whitespace      { read lexbuf }
     | newline         { new_line lexbuf; read lexbuf }
+    | "%" [^ '\n']+   { read lexbuf }
 
     | "("             { LPAREN }
     | ")"             { RPAREN }
