@@ -1,5 +1,7 @@
 (lang dune 3.24)
 
+(using menhir 3.0)
+
 (name datalolly)
 
 (generate_opam_files true)

@@ -1,0 +1,12 @@
+(menhir
+ (modules parser)
+ (flags --strict))
+
+(ocamllex lexer)
+
+(library
+ (name syntax)
+ (libraries core)
+ (inline_tests)
+ (preprocess
+  (pps ppx_jane)))
