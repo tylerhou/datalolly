@@ -32,7 +32,7 @@ open! Core
 %type <Parsetree.body> body
 %type <Parsetree.rule> rule
 
-%start <Parsetree.prog> prog
+%start <Parsetree.t> prog
 %%
 
 term :
@@ -55,15 +55,15 @@ gatom :
     | ONE          { One }
 
 literal :
-    | gatom = gatom                                    { Gatom gatom }
-    | ante = gatom LOLLY conc = gatom                  { Lolly (ante, conc) }
-    | x = gatom PLUS xs = separated_list(PLUS, gatom)  { Sum (x :: xs) }
+    | gatom = gatom                                             { Gatom gatom }
+    | ante = gatom LOLLY conc = gatom                           { Lolly (ante, conc) }
+    | x = gatom PLUS xs = separated_nonempty_list(PLUS, gatom)  { Sum (x :: xs) }
 
 chead :
-    | ZERO                                               { Zero }
-    | ONE                                                { One }
-    | x = gatom PLUS  xs = separated_list(PLUS, gatom)   { Sum (x :: xs) }
-    | x = gatom TIMES xs = separated_list(TIMES, gatom)  { Product (x :: xs) }
+    | ZERO                                                        { Zero }
+    | ONE                                                         { One }
+    | x = gatom PLUS  xs = separated_nonempty_list(PLUS, gatom)   { Sum (x :: xs) }
+    | x = gatom TIMES xs = separated_nonempty_list(TIMES, gatom)  { Product (x :: xs) }
 
 body :
     |                                                          { [] }

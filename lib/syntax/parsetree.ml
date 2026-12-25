@@ -13,17 +13,17 @@ type gatom =
   | One
 [@@deriving sexp]
 
-type literal =
-  | Gatom of gatom
-  | Lolly of gatom * gatom
-  | Sum of gatom list
-[@@deriving sexp]
-
 type chead =
   | Zero
   | One
   (* TODO(tylerhou): Should these be atoms? *)
   | Product of gatom list
+  | Sum of gatom list
+[@@deriving sexp]
+
+type literal =
+  | Gatom of gatom
+  | Lolly of gatom * gatom
   | Sum of gatom list
 [@@deriving sexp]
 
@@ -36,4 +36,4 @@ type rule =
   | Hypothesis of atom * body
 [@@deriving sexp]
 
-type prog = rule list [@@deriving sexp]
+type t = rule list [@@deriving sexp]

@@ -46,26 +46,34 @@ let print_lexing_context code (line, col) (start, limit) =
   | _ -> ()
 ;;
 
-let parse code =
+let print_error ?(print_tokens = false) code lexbuf =
+  fprintf stderr "%a: syntax error\n" print_position lexbuf;
+  let err_pos = line_and_column lexbuf.lex_curr_p in
+  let line, _ = err_pos in
+  let start = line - 2 in
+  let limit = line + 3 in
+  print_code_context code err_pos (start, limit);
+  if print_tokens
+  then (
+    fprintf stderr "\n --- Tokens ---\n";
+    fprintf stderr "%s" (Lexing.lexeme lexbuf);
+    print_lexing_context code err_pos (start, limit))
+;;
+
+let parse_or_print_error ?(print_tokens = false) code =
   let lexbuf = code |> Lexing.from_string in
   Lexing.set_filename lexbuf "<inline str>";
   try Parser.prog Lexer.read lexbuf with
   | error ->
-    fprintf stderr "%a: syntax error\n" print_position lexbuf;
-    let err_pos = line_and_column lexbuf.lex_curr_p in
-    let line, _ = err_pos in
-    let start = line - 2 in
-    let limit = line + 3 in
-    print_code_context code err_pos (start, limit);
-    fprintf stderr "\n --- Tokens ---\n";
-    fprintf stderr "%s" (Lexing.lexeme lexbuf);
-    print_lexing_context code err_pos (start, limit);
+    print_error ~print_tokens code lexbuf;
     raise error
 ;;
 
+
 let%expect_test "paths" =
   let prog =
-    parse
+    parse_or_print_error
+      ~print_tokens:true
       {|
     path(x, y) :- edge(x, y).
     path(x, y) :- path(x, z), edge(z, y).
@@ -74,7 +82,7 @@ let%expect_test "paths" =
     edge(3, 4).
   |}
   in
-  print_s [%message "" ~_:(prog : Parsetree.prog)];
+  print_s [%message "" ~_:(prog : Parsetree.t)];
   [%expect
     {|
     ((Atomic (path ((Var x) (Var y))) ((Gatom (Atom (edge ((Var x) (Var y)))))))
@@ -89,14 +97,15 @@ let%expect_test "paths" =
 
 let%expect_test "lolly" =
   let ast =
-    parse
+    parse_or_print_error
+      ~print_tokens:true
       {|
     c(x) :- b(x).
     b(x) :- a(x, z).
     p :- a(x, y) -o c(x).
   |}
   in
-  print_s [%message "" ~_:(ast : Parsetree.prog)];
+  print_s [%message "" ~_:(ast : Parsetree.t)];
   [%expect
     {|
     ((Atomic (c ((Var x))) ((Gatom (Atom (b ((Var x)))))))
@@ -107,14 +116,15 @@ let%expect_test "lolly" =
 
 let%expect_test "hypothesis rule" =
   let ast =
-    parse
+    parse_or_print_error
+      ~print_tokens:true
       {|
     b :- a.
     c :- b.
     [a].
   |}
   in
-  print_s [%message "" ~_:(ast : Parsetree.prog)];
+  print_s [%message "" ~_:(ast : Parsetree.t)];
   [%expect
     {|
     ((Atomic (b ()) ((Gatom (Atom (a ())))))
@@ -124,7 +134,8 @@ let%expect_test "hypothesis rule" =
 
 let%expect_test "connective rules" =
   let ast =
-    parse
+    parse_or_print_error
+      ~print_tokens:true
       {|
     0 :- a.
     1 :- b.
@@ -133,8 +144,9 @@ let%expect_test "connective rules" =
     x :- e.  % atomic
   |}
   in
-  print_s [%message "" ~_:(ast : Parsetree.prog)];
-  [%expect {|
+  print_s [%message "" ~_:(ast : Parsetree.t)];
+  [%expect
+    {|
     ((Connective Zero ((Gatom (Atom (a ())))))
      (Connective One ((Gatom (Atom (b ())))))
      (Connective (Sum ((Atom (x ())) (Atom (y ())))) ((Gatom (Atom (c ())))))
@@ -145,14 +157,15 @@ let%expect_test "connective rules" =
 
 let%expect_test "lolly" =
   let ast =
-    parse
+    parse_or_print_error
+      ~print_tokens:true
       {|
     c(x) :- b(x).
     b(x) :- a(x, z).
     p :- a(x, y) -o c(x).
   |}
   in
-  print_s [%message "" ~_:(ast : Parsetree.prog)];
+  print_s [%message "" ~_:(ast : Parsetree.t)];
   [%expect
     {|
     ((Atomic (c ((Var x))) ((Gatom (Atom (b ((Var x)))))))
@@ -164,7 +177,8 @@ let%expect_test "lolly" =
 let%expect_test "syntax error" =
   try
     ignore
-      (parse
+      (parse_or_print_error
+         ~print_tokens:true
          {|
     path(x, y) :- edge(x, y).
     path(x, y) :- path(x, z), edge(z, y).
