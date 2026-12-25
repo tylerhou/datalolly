@@ -56,7 +56,7 @@ gatom :
 
 literal :
     | gatom = gatom                                             { Gatom gatom }
-    | ante = gatom LOLLY conc = gatom                           { Lolly (ante, conc) }
+    | ante = atom LOLLY conc = gatom                            { Lolly (ante, conc) }
     | x = gatom PLUS xs = separated_nonempty_list(PLUS, gatom)  { Sum (x :: xs) }
 
 chead :

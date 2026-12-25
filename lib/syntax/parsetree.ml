@@ -23,7 +23,8 @@ type chead =
 
 type literal =
   | Gatom of gatom
-  | Lolly of gatom * gatom
+  (* TODO(tylerhou): Change paper to use atom for Lolly's antecedent *)
+  | Lolly of atom * gatom
   | Sum of gatom list
 [@@deriving sexp]
 

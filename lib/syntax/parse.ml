@@ -69,7 +69,6 @@ let parse_or_print_error ?(print_tokens = false) code =
     raise error
 ;;
 
-
 let%expect_test "paths" =
   let prog =
     parse_or_print_error
@@ -110,7 +109,7 @@ let%expect_test "lolly" =
     {|
     ((Atomic (c ((Var x))) ((Gatom (Atom (b ((Var x)))))))
      (Atomic (b ((Var x))) ((Gatom (Atom (a ((Var x) (Var z)))))))
-     (Atomic (p ()) ((Lolly (Atom (a ((Var x) (Var y)))) (Atom (c ((Var x))))))))
+     (Atomic (p ()) ((Lolly (a ((Var x) (Var y))) (Atom (c ((Var x))))))))
     |}]
 ;;
 
@@ -170,42 +169,33 @@ let%expect_test "lolly" =
     {|
     ((Atomic (c ((Var x))) ((Gatom (Atom (b ((Var x)))))))
      (Atomic (b ((Var x))) ((Gatom (Atom (a ((Var x) (Var z)))))))
-     (Atomic (p ()) ((Lolly (Atom (a ((Var x) (Var y)))) (Atom (c ((Var x))))))))
+     (Atomic (p ()) ((Lolly (a ((Var x) (Var y))) (Atom (c ((Var x))))))))
     |}]
 ;;
 
-let%expect_test "syntax error" =
-  try
-    ignore
-      (parse_or_print_error
-         ~print_tokens:true
-         {|
-    path(x, y) :- edge(x, y).
-    path(x, y) :- path(x, z), edge(z, y).
-    edge()().
-    edge(1, 2).
-    edge(2, 3).
-    edge(3, 4).
-  |})
-  with
+let%expect_test "zero and one disallowed as antecedent" =
+  try ignore (parse_or_print_error ~print_tokens:true {| q :- 0 -o p. |}) with
   | _ ->
     ();
     [%expect
       {|
-      <inline str>:4:11: syntax error
-          path(x, y) :- edge(x, y).
-          path(x, y) :- path(x, z), edge(z, y).
-          edge()().
-                ^
-          edge(1, 2).
-          edge(2, 3).
+      <inline str>:1:10: syntax error
+       q :- 0 -o p.
+               ^
 
        --- Tokens ---
-      (
-      (IDENT path) LPAREN (IDENT x) COMMA (IDENT y) RPAREN WHENEVER (IDENT edge) LPAREN (IDENT x) COMMA (IDENT y) RPAREN PERIOD
-      (IDENT path) LPAREN (IDENT x) COMMA (IDENT y) RPAREN WHENEVER (IDENT path) LPAREN (IDENT x) COMMA (IDENT z) RPAREN COMMA (IDENT edge) LPAREN (IDENT z) COMMA (IDENT y) RPAREN PERIOD
-      (IDENT edge) LPAREN RPAREN LPAREN <here> RPAREN PERIOD
-      (IDENT edge) LPAREN ONE COMMA (CONST 2) RPAREN PERIOD
-      (IDENT edge) LPAREN (CONST 2) COMMA (CONST 3) RPAREN PERIOD
-      |}]
+      -o(IDENT q) WHENEVER ZERO LOLLY <here> (IDENT p) PERIOD EOF
+      |}];
+    (try ignore (parse_or_print_error ~print_tokens:true {| q :- 1 -o p. |}) with
+     | _ ->
+       ();
+       [%expect
+         {|
+      <inline str>:1:10: syntax error
+       q :- 1 -o p.
+               ^
+
+       --- Tokens ---
+      -o(IDENT q) WHENEVER ONE LOLLY <here> (IDENT p) PERIOD EOF
+      |}])
 ;;
