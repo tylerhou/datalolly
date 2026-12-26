@@ -7,6 +7,7 @@ depends: [
   "dune" {>= "3.24"}
   "ocaml"
   "core"
+  "core_kernel"
   "core_unix"
   "ppx_jane"
   "odoc" {with-doc}

@@ -15,6 +15,6 @@
 
 (package
  (name datalolly)
- (depends ocaml core core_unix ppx_jane))
+ (depends ocaml core core_kernel core_unix ppx_jane))
 
 ; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html

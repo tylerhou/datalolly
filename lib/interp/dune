@@ -1,6 +1,6 @@
 (library
  (name interp)
- (libraries core syntax)
+ (libraries core core_kernel.nonempty_list syntax)
  (inline_tests)
  (preprocess
   (pps ppx_jane)))
